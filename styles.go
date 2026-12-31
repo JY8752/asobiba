@@ -31,6 +31,12 @@ func (m model) panelWidth() int { return max(1, min(60, m.width-4)) }
 func (m model) laneWidth() int  { return max(1, m.panelWidth()-4) }
 
 func (m model) View() tea.View {
+	if m.screen == ScreenLights && m.lightsFit() {
+		v := tea.NewView(m.lightsView())
+		v.AltScreen = true
+		v.MouseMode = tea.MouseModeCellMotion
+		return v
+	}
 	if m.screen == ScreenStickers && m.stickersFit() {
 		v := tea.NewView(m.stickerView())
 		v.AltScreen = true
@@ -116,11 +122,12 @@ func (m model) menuView() string {
 	if notice := m.dotSizeNotice(); notice != "" {
 		menuHeight -= lipgloss.Height(notice)
 	}
-	compact := menuHeight < 22
+	available := menuHeight - len(m.currentMenuItems())
+	compact := available < 12
 	if compact {
 		lines = []string{colorful("🌈 かなあそび", m.color), "おして、ながめて、あそぼう。"}
 	}
-	if menuHeight <= 16 {
+	if available < 7 {
 		lines = lines[:1]
 	}
 	for i, item := range m.currentMenuItems() {
@@ -142,10 +149,17 @@ func (m model) menuView() string {
 	if m.katakanaMode {
 		kanaMode = "カタカナ"
 	}
-	if !compact || menuHeight >= 18 {
+	if available >= 8 {
 		lines = append(lines, "")
 	}
-	lines = append(lines, "↑ ↓ 選択   Enter 決定", "k: かな="+kanaMode+"   d: もじ="+mode, "q: おわり")
+	selectHint := "↑ ↓ 選択   Enter 決定"
+	if available < 6 {
+		selectHint += "   q: おわり"
+	}
+	lines = append(lines, selectHint, "k: かな="+kanaMode+"   d: もじ="+mode)
+	if available >= 6 {
+		lines = append(lines, "q: おわり")
+	}
 	padding := 1
 	if m.dotSizeNotice() != "" || compact {
 		padding = 0

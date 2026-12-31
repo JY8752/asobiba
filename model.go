@@ -26,13 +26,14 @@ const (
 	ScreenKanaButtons
 	ScreenIce
 	ScreenStickers
+	ScreenLights
 )
 
 const maxNameLength = 32
 
-var hiraganaMenuItems = []string{"あいうえお 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "ひらがな列車 🚂", "ひらがなを なぞる 🖍", "ひらがなつり 🎣", "ひらがなボタン 🔘", "こおりの あいうえお 🧊", "ひらがなシールちょう 🟣"}
+var hiraganaMenuItems = []string{"あいうえお 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "ひらがな列車 🚂", "ひらがなを なぞる 🖍", "ひらがなつり 🎣", "ひらがなボタン 🔘", "こおりの あいうえお 🧊", "ひらがなシールちょう 🟣", "でんきの あいうえお 💡"}
 
-var katakanaMenuItems = []string{"アイウエオ 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "カタカナ列車 🚂", "カタカナを なぞる 🖍", "カタカナつり 🎣", "カタカナボタン 🔘", "こおりの アイウエオ 🧊", "カタカナシールちょう 🟣"}
+var katakanaMenuItems = []string{"アイウエオ 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "カタカナ列車 🚂", "カタカナを なぞる 🖍", "カタカナつり 🎣", "カタカナボタン 🔘", "こおりの アイウエオ 🧊", "カタカナシールちょう 🟣", "でんきの アイウエオ 💡"}
 
 type tickMsg time.Time
 
@@ -63,6 +64,7 @@ type model struct {
 	fishing       fishingState
 	kanaButtons   kanaButtonsState
 	ice           iceState
+	lights        lightsState
 	stickerAlbums struct{ hiragana, katakana int }
 }
 
@@ -82,6 +84,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = max(0, msg.Width), max(0, msg.Height)
 		m.trainX = min(m.trainX, m.laneWidth())
 	case tickMsg:
+		if m.screen == ScreenLights {
+			m.tickLights()
+		}
 		if m.screen == ScreenIce {
 			m.tickIce()
 		}
@@ -105,6 +110,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.appendName(msg.Content)
 		}
 	case tea.MouseClickMsg:
+		if m.screen == ScreenLights && msg.Button == tea.MouseLeft {
+			m.lightsClick(msg.X, msg.Y)
+		}
 		if m.screen == ScreenStickers && msg.Button == tea.MouseLeft {
 			m.stickerClick(msg.X, msg.Y)
 		}
@@ -157,6 +165,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.selected = int(key[0] - '1')
 				m.openScreen(Screen(m.selected + 1))
 			}
+			return m, nil
+		}
+		if m.screen == ScreenLights {
+			m.lightsKey(key)
 			return m, nil
 		}
 		if m.screen == ScreenStickers {
@@ -229,6 +241,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *model) openScreen(screen Screen) {
 	m.screen = screen
 	switch screen {
+	case ScreenLights:
+		m.lights = lightsState{}
 	case ScreenIce:
 		m.ice = iceState{}
 		m.dealIce()
