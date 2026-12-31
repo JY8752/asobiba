@@ -9,7 +9,7 @@ import (
 )
 
 func TestStickerAlbums(t *testing.T) {
-	m := press(initialModel(), '0', "0")
+	m := press(kanaMenuModel(), '0', "0")
 	if m.screen != ScreenStickers {
 		t.Fatal("0 should open the sticker album")
 	}

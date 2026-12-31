@@ -11,9 +11,10 @@ Set Theme "nord"
 Hide
 Type "NO_COLOR=0 COLORTERM=truecolor go run ."
 Enter
-Wait+Screen@10s /かなあそび/
+Wait+Screen@10s /どっちで/
 Show
 Sleep 500ms
+Enter Sleep 650ms
 Down@35ms 10
 Sleep 650ms
 Enter

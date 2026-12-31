@@ -168,7 +168,7 @@ func (m model) balloonView() string {
 		return s.Render()
 	}
 
-	s.center(mid, 0, white.Render(m.currentMenuItems()[ScreenBalloons-1]))
+	s.center(mid, 0, white.Render(m.gameTitle(ScreenBalloons)))
 	prompt := fmt.Sprintf("「%d」を さがそう！", b.next)
 	switch {
 	case b.cleared():

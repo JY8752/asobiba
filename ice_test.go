@@ -11,7 +11,7 @@ import (
 
 func TestIceCrossing(t *testing.T) {
 	for _, katakana := range []bool{false, true} {
-		m := initialModel()
+		m := kanaMenuModel()
 		m.width, m.height = 40, 18
 		m.katakanaMode = katakana
 		m = press(m, '9', "9")

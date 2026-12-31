@@ -99,7 +99,7 @@ func (m model) stickerView() string {
 	edge := lipgloss.NewStyle().Foreground(lipgloss.Color("#DEBC94"))
 	lines := make([]string, m.height)
 	center := func(row int, s string) { lines[l.top+row] = lipgloss.PlaceHorizontal(m.width, lipgloss.Center, s) }
-	center(0, ink.Render(m.currentMenuItems()[int(ScreenStickers)-1]))
+	center(0, ink.Render(m.gameTitle(ScreenStickers)))
 	center(1, fmt.Sprintf("%d / %d まい", count, len(kana)))
 	rule := strings.Repeat("─", stickerPageWidth+2)
 	bookLine := func(row int, s string) { lines[l.top+row] = strings.Repeat(" ", l.left) + s }

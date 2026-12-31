@@ -16,12 +16,15 @@ func TestBalloonsJourney(t *testing.T) {
 		m := initialModel()
 		m.width, m.height = 40, 18
 		if keyboard {
+			m = press(m, tea.KeyEnter, "")
 			m = press(m, 'k', "k")
 			m = press(m, 'd', "d")
+			m = press(m, tea.KeyEsc, "")
 		}
-		m = press(m, tea.KeyUp, "")
+		m = press(m, tea.KeyRight, "")
+		m = press(m, tea.KeyEnter, "")
 		menu := ansi.Strip(m.View().Content)
-		if !strings.Contains(menu, "▶ 12  すうじの ふうせん 🎈") || !strings.Contains(menu, "q: おわり") {
+		if !strings.Contains(menu, "▶ 1  すうじの ふうせん 🎈") || !strings.Contains(menu, "q: おわり") {
 			t.Fatalf("incomplete menu: %s", menu)
 		}
 		m = press(m, tea.KeyEnter, "")

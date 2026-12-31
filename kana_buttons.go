@@ -178,7 +178,7 @@ func (m model) kanaButtonsView() string {
 	preview = lipgloss.Place(dotKanaWidth*layout.dotCellWidth, layout.bodyHeight,
 		lipgloss.Center, lipgloss.Center, preview)
 	body := lipgloss.JoinHorizontal(lipgloss.Top, grid, preview)
-	title := m.currentMenuItems()[int(ScreenKanaButtons)-1]
+	title := m.gameTitle(ScreenKanaButtons)
 	content := lipgloss.JoinVertical(lipgloss.Center, accent.Render(title), body,
 		"クリック / ↑↓←→ と Enter", "Esc: メニューへ")
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, content)

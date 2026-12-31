@@ -16,8 +16,10 @@ func press(m model, code rune, text string) model {
 	return next.(model)
 }
 
+func kanaMenuModel() model { return press(initialModel(), tea.KeyEnter, "") }
+
 func TestGojuonCycle(t *testing.T) {
-	m := initialModel()
+	m := kanaMenuModel()
 	m = press(m, tea.KeyEnter, "")
 	for _, want := range gojuon {
 		if got := gojuon[m.kanaIndex]; got != want {
@@ -35,7 +37,7 @@ func TestGojuonCycle(t *testing.T) {
 }
 
 func TestDisplayMode(t *testing.T) {
-	m := initialModel()
+	m := kanaMenuModel()
 	if _, dotted := m.kanaDisplay("あ"); dotted {
 		t.Fatal("normal card must be the default display mode")
 	}
@@ -158,7 +160,7 @@ func TestDotSizeHint(t *testing.T) {
 }
 
 func TestKatakanaMode(t *testing.T) {
-	m := initialModel()
+	m := kanaMenuModel()
 	if m.katakanaMode {
 		t.Fatal("hiragana must be the default on startup")
 	}
@@ -237,7 +239,7 @@ func TestKatakanaMode(t *testing.T) {
 }
 
 func TestNameRoster(t *testing.T) {
-	m := initialModel()
+	m := kanaMenuModel()
 	m = press(m, '2', "2")
 	m = press(m, tea.KeyEnter, "")
 	if len(m.nameRoster) != 0 {
@@ -312,7 +314,7 @@ func TestQuestionRevealAndNext(t *testing.T) {
 }
 
 func TestTraceByMouse(t *testing.T) {
-	m := initialModel()
+	m := kanaMenuModel()
 	m = press(m, '6', "6")
 	if m.screen != ScreenTrace || m.View().MouseMode != tea.MouseModeCellMotion {
 		t.Fatal("trace mode must enable mouse dragging")
@@ -423,7 +425,7 @@ func TestTraceCompletion(t *testing.T) {
 }
 
 func TestKatakanaTrace(t *testing.T) {
-	m := initialModel()
+	m := kanaMenuModel()
 	m = press(m, 'k', "k")
 	if !strings.Contains(ansi.Strip(m.View().Content), "カタカナを なぞる") {
 		t.Fatal("katakana menu must name the tracing mode")
@@ -467,7 +469,7 @@ func TestKatakanaTrace(t *testing.T) {
 }
 
 func TestKeyboardAndViewport(t *testing.T) {
-	for screen := ScreenMenu; screen <= ScreenBalloons; screen++ {
+	for screen := ScreenHome; screen <= ScreenBalloons; screen++ {
 		m := initialModel()
 		m.openScreen(screen)
 		// Repeated function keys, modifiers, mouse events and release events
@@ -487,8 +489,12 @@ func TestKeyboardAndViewport(t *testing.T) {
 			assertFits(t, m.View().Content, size[0], size[1])
 		}
 		m = press(m, tea.KeyEsc, "")
-		if m.screen != ScreenMenu {
-			t.Fatal("Esc must always return to menu")
+		want := ScreenMenu
+		if screen == ScreenMenu || screen == ScreenHome {
+			want = ScreenHome
+		}
+		if m.screen != want {
+			t.Fatalf("Esc on %v should return to %v", screen, want)
 		}
 	}
 	m := initialModel()

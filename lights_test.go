@@ -11,14 +11,14 @@ import (
 
 func TestLightsJourney(t *testing.T) {
 	for _, katakana := range []bool{false, true} {
-		m := initialModel()
+		m := kanaMenuModel()
 		m.width, m.height = 40, 18
 		m = press(m, 'd', "d")
 		if katakana {
 			m = press(m, 'k', "k")
 		}
-		for i := len(m.currentMenuItems()); i >= int(ScreenLights); i-- {
-			m = press(m, tea.KeyUp, "")
+		for range 10 {
+			m = press(m, tea.KeyDown, "")
 		}
 		menu := ansi.Strip(m.View().Content)
 		if !strings.Contains(menu, "▶ 11  でんきの "+m.rows()[0]+" 💡") || !strings.Contains(menu, "q: おわり") {

@@ -178,7 +178,7 @@ func (m model) fishingView() string {
 		line := lipgloss.NewStyle().Width(m.width).Render(lines[y])
 		lines[y] = ansi.Cut(line, 0, x) + text + ansi.Cut(line, x+ansi.StringWidth(text), m.width)
 	}
-	put(0, m.currentMenuItems()[int(ScreenFishing)-1])
+	put(0, m.gameTitle(ScreenFishing))
 	put(1, muted.Render(fmt.Sprintf("%s → %s   つれた  %d / %d", string(m.kana()[0]), string(m.kana()[len(m.kana())-1]), len(m.fishing.bucket), len(m.kana()))))
 	put(2, accent.Render("【 "+string(m.fishing.target)+" 】を つってね"))
 	put(6, water.Render(strings.Repeat("~", width)))

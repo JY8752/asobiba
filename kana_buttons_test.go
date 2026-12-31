@@ -11,7 +11,7 @@ import (
 func TestKanaButtonsClickRenderedKeys(t *testing.T) {
 	for _, size := range [][2]int{{40, 18}, {62, 18}, {80, 24}, {89, 25}} {
 		for _, kanaMode := range []bool{false, true} {
-			m := initialModel()
+			m := kanaMenuModel()
 			m.katakanaMode = kanaMode
 			next, _ := m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 			m = press(next.(model), '8', "8")
@@ -50,7 +50,7 @@ func TestKanaButtonsClickRenderedKeys(t *testing.T) {
 }
 
 func TestKanaButtonsKeyboard(t *testing.T) {
-	m := press(initialModel(), '8', "8")
+	m := press(kanaMenuModel(), '8', "8")
 	m = press(m, tea.KeyRight, "")
 	m = press(m, tea.KeyDown, "")
 	m = press(m, tea.KeyEnter, "")

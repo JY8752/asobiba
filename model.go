@@ -15,7 +15,8 @@ import (
 type Screen int
 
 const (
-	ScreenMenu Screen = iota
+	ScreenHome Screen = iota
+	ScreenMenu
 	ScreenGojuon
 	ScreenName
 	ScreenMissing
@@ -32,16 +33,13 @@ const (
 
 const maxNameLength = 32
 
-var hiraganaMenuItems = []string{"あいうえお 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "ひらがな列車 🚂", "ひらがなを なぞる 🖍", "ひらがなつり 🎣", "ひらがなボタン 🔘", "こおりの あいうえお 🧊", "ひらがなシールちょう 🟣", "でんきの あいうえお 💡", "すうじの ふうせん 🎈"}
-
-var katakanaMenuItems = []string{"アイウエオ 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "カタカナ列車 🚂", "カタカナを なぞる 🖍", "カタカナつり 🎣", "カタカナボタン 🔘", "こおりの アイウエオ 🧊", "カタカナシールちょう 🟣", "でんきの アイウエオ 💡", "すうじの ふうせん 🎈"}
-
 type tickMsg time.Time
 
 type model struct {
 	screen        Screen
 	width, height int
-	selected      int
+	group         int
+	selected      [len(groups)]int
 	dotMode       bool
 	katakanaMode  bool
 	kanaIndex     int
@@ -115,6 +113,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.appendName(msg.Content)
 		}
 	case tea.MouseClickMsg:
+		if (m.screen == ScreenHome || m.screen == ScreenMenu) && msg.Button == tea.MouseLeft {
+			m.menuClick(msg.X, msg.Y)
+			return m, nil
+		}
 		if m.screen == ScreenBalloons && msg.Button == tea.MouseLeft {
 			m.balloonClick(msg.X, msg.Y)
 		}
@@ -149,30 +151,18 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c":
 			return m, tea.Quit
 		case "esc":
-			m.screen = ScreenMenu
+			if m.screen == ScreenMenu || m.screen == ScreenHome {
+				m.screen = ScreenHome
+			} else {
+				m.screen = ScreenMenu
+			}
 			return m, nil
 		}
-		if m.screen == ScreenMenu {
-			switch key {
-			case "q":
+		if m.screen == ScreenHome || m.screen == ScreenMenu {
+			if key == "q" {
 				return m, tea.Quit
-			case "up":
-				m.selected = (m.selected + len(hiraganaMenuItems) - 1) % len(hiraganaMenuItems)
-			case "down":
-				m.selected = (m.selected + 1) % len(hiraganaMenuItems)
-			case "enter":
-				m.openScreen(Screen(m.selected + 1))
-			case "d":
-				m.dotMode = !m.dotMode
-			case "k":
-				m.katakanaMode = !m.katakanaMode
-			case "0":
-				m.selected = int(ScreenStickers) - 1
-				m.openScreen(ScreenStickers)
-			case "1", "2", "3", "4", "5", "6", "7", "8", "9":
-				m.selected = int(key[0] - '1')
-				m.openScreen(Screen(m.selected + 1))
 			}
+			m.menuKey(key)
 			return m, nil
 		}
 		if m.screen == ScreenBalloons {
@@ -298,13 +288,6 @@ func (m model) kana() []rune {
 		return katakana
 	}
 	return gojuon
-}
-
-func (m model) currentMenuItems() []string {
-	if m.katakanaMode {
-		return katakanaMenuItems
-	}
-	return hiraganaMenuItems
 }
 
 func (m *model) newQuestion() {

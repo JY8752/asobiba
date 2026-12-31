@@ -11,7 +11,7 @@ import (
 
 func TestFishingRounds(t *testing.T) {
 	for _, katakanaMode := range []bool{false, true} {
-		m := initialModel()
+		m := kanaMenuModel()
 		m.katakanaMode = katakanaMode
 		m = press(m, '7', "7")
 		if m.screen != ScreenFishing || m.View().MouseMode != tea.MouseModeCellMotion {
@@ -66,8 +66,8 @@ func TestFishingRounds(t *testing.T) {
 			t.Fatal("playing again must start with an empty bucket")
 		}
 		m = press(m, tea.KeyEsc, "")
-		if m.screen != ScreenMenu || m.View().MouseMode == tea.MouseModeCellMotion {
-			t.Fatal("Esc must leave fishing and disable mouse tracking")
+		if m.screen != ScreenMenu || !strings.Contains(ansi.Strip(m.View().Content), "▶ 7  "+m.gameTitle(ScreenFishing)) {
+			t.Fatal("Esc must return to the fishing menu item")
 		}
 	}
 }
@@ -138,7 +138,7 @@ func TestFishingStableDisplayAndSmallScreen(t *testing.T) {
 		t.Fatal("hidden fish must not accept input on a small terminal")
 	}
 	for _, dots := range []bool{false, true} {
-		m = initialModel()
+		m = kanaMenuModel()
 		m.width, m.height, m.dotMode = 40, 18, dots
 		view := ansi.Strip(m.View().Content)
 		if !strings.Contains(view, "7  ひらがなつり") || !strings.Contains(view, "q: おわり") {

@@ -9,7 +9,7 @@ import (
 
 func main() {
 	if _, err := tea.NewProgram(initialModel()).Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "かなあそびを起動できませんでした:", err)
+		fmt.Fprintln(os.Stderr, "あそびばを起動できませんでした:", err)
 		os.Exit(1)
 	}
 }

@@ -83,14 +83,18 @@ func (m model) View() tea.View {
 	notice := m.dotSizeNotice()
 	var content string
 	if m.width < 40 || m.height < 18 {
-		content = "かなあそび\n40列 × 18行 以上に\nひろげてね\nEsc: もどる"
-		if m.screen == ScreenMenu {
+		content = "あそびば\n40列 × 18行 以上に\nひろげてね\nEsc: もどる"
+		if m.screen == ScreenHome || m.screen == ScreenMenu {
 			content += "  q: おわり"
 		}
-	} else if m.screen == ScreenMenu {
-		content = m.menuView()
+	} else if m.screen == ScreenHome || m.screen == ScreenMenu {
+		if m.screen == ScreenHome {
+			content = m.homeView()
+		} else {
+			content = m.menuView()
+		}
 	} else {
-		title := m.currentMenuItems()[int(m.screen)-1]
+		title := m.gameTitle(m.screen)
 		body, hint := m.playView()
 		innerWidth := m.panelWidth() - 2
 		body = lipgloss.Place(innerWidth, 11, lipgloss.Center, lipgloss.Center, body)
@@ -112,69 +116,21 @@ func (m model) View() tea.View {
 		contentHeight = max(0, contentHeight-lipgloss.Height(notice))
 	}
 	content = fit(content, m.width, contentHeight)
-	content = lipgloss.Place(m.width, contentHeight, lipgloss.Center, lipgloss.Center, content)
+	menu := (m.screen == ScreenHome || m.screen == ScreenMenu) && m.width >= 40 && m.height >= 18
+	if menu {
+		content = lipgloss.Place(m.width, contentHeight, lipgloss.Left, lipgloss.Top, content)
+	} else {
+		content = lipgloss.Place(m.width, contentHeight, lipgloss.Center, lipgloss.Center, content)
+	}
 	if notice != "" {
 		content = lipgloss.JoinVertical(lipgloss.Right, content, notice)
 	}
 	v := tea.NewView(fit(content, m.width, m.height))
+	if menu {
+		v.MouseMode = tea.MouseModeCellMotion
+	}
 	v.AltScreen = true
 	return v
-}
-
-func (m model) menuView() string {
-	var lines []string
-	lines = append(lines, colorful("🌈 かなあそび", m.color), "", "おして、ながめて、あそぼう。", "")
-	menuHeight := m.height
-	if notice := m.dotSizeNotice(); notice != "" {
-		menuHeight -= lipgloss.Height(notice)
-	}
-	available := menuHeight - len(m.currentMenuItems())
-	compact := available < 12
-	if compact {
-		lines = []string{colorful("🌈 かなあそび", m.color), "おして、ながめて、あそぼう。"}
-	}
-	if available < 5 {
-		lines = nil
-	} else if available < 7 {
-		lines = lines[:1]
-	}
-	for i, item := range m.currentMenuItems() {
-		label := fmt.Sprintf("  %d  %s", i+1, item)
-		style := lipgloss.NewStyle().Width(30)
-		if i == m.selected {
-			label = fmt.Sprintf("▶ %d  %s", i+1, item)
-			style = style.Bold(true).Foreground(lipgloss.Color("#20172E")).Background(lipgloss.Color("#F8E56B"))
-		} else {
-			style = style.Foreground(lipgloss.Color(palette[i%len(palette)]))
-		}
-		lines = append(lines, style.Render(label))
-	}
-	mode := "ふつう"
-	if m.dotMode {
-		mode = "ドット"
-	}
-	kanaMode := "ひらがな"
-	if m.katakanaMode {
-		kanaMode = "カタカナ"
-	}
-	if available >= 8 {
-		lines = append(lines, "")
-	}
-	selectHint := "↑ ↓ 選択   Enter 決定"
-	if available < 6 {
-		selectHint += "   q: おわり"
-	}
-	lines = append(lines, selectHint, "k: かな="+kanaMode+"   d: もじ="+mode)
-	if available >= 6 {
-		lines = append(lines, "q: おわり")
-	}
-	padding := 1
-	if m.dotSizeNotice() != "" || compact {
-		padding = 0
-	}
-	return lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).
-		BorderForeground(lipgloss.Color("#BDA0FF")).Padding(padding, 2).
-		Render(lipgloss.JoinVertical(lipgloss.Center, lines...))
 }
 
 func (m model) playView() (string, string) {
@@ -242,7 +198,8 @@ func (m model) dotDisplayFits() bool {
 }
 
 func (m model) dotSizeNotice() string {
-	if !m.dotMode || m.dotDisplayFits() || (m.screen != ScreenMenu && m.screen != ScreenGojuon) || m.width < 3 || m.height < 2 {
+	kanaMenu := m.screen == ScreenMenu && m.group == kanaGroup
+	if !m.dotMode || m.dotDisplayFits() || (!kanaMenu && m.screen != ScreenGojuon) || m.width < 3 || m.height < 2 {
 		return ""
 	}
 	advice := dotSizeAdvice

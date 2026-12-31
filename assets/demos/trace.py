@@ -24,7 +24,8 @@ STROKES = (
 
 def inputs(rows, columns):
     left, top = (columns - 36) // 2, (rows - 14) // 2
-    yield 0, b"6"
+    yield 0, b"1"
+    yield 0.3, b"6"
     yield 0.6, b" "
     for stroke in STROKES:
         for index, (col, row) in enumerate(stroke):

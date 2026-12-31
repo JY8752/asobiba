@@ -1,4 +1,4 @@
-module github.com/JY8752/lazy-kana
+module github.com/JY8752/asobiba
 
 go 1.25.0
 

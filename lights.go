@@ -230,7 +230,7 @@ func (m model) lightsView() string {
 		put(m.width/2-28, l.top+1, stars.Render("✦    ·     ✧"))
 		put(m.width/2+16, l.top+1, stars.Render("✧     ·    ✦"))
 	}
-	center(l.top, ink.Bold(true).Render(m.currentMenuItems()[ScreenLights-1])+gold.Render(fmt.Sprintf("   %d / %d", total, len(m.kana()))))
+	center(l.top, ink.Bold(true).Render(m.gameTitle(ScreenLights))+gold.Render(fmt.Sprintf("   %d / %d", total, len(m.kana()))))
 	switch {
 	case m.lightsDone():
 		center(l.top+2, gold.Render("★ ぜんぶ ついたね！ ★"))
