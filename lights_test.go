@@ -17,14 +17,16 @@ func TestLightsJourney(t *testing.T) {
 		if katakana {
 			m = press(m, 'k', "k")
 		}
-		m = press(m, tea.KeyUp, "")
+		for i := len(m.currentMenuItems()); i >= int(ScreenLights); i-- {
+			m = press(m, tea.KeyUp, "")
+		}
 		menu := ansi.Strip(m.View().Content)
 		if !strings.Contains(menu, "▶ 11  でんきの "+m.rows()[0]+" 💡") || !strings.Contains(menu, "q: おわり") {
 			t.Fatalf("incomplete menu: %s", menu)
 		}
 		m = press(m, tea.KeyEnter, "")
 		if m.screen != ScreenLights || m.View().MouseMode != tea.MouseModeCellMotion {
-			t.Fatal("Up and Enter must open the clickable lights game")
+			t.Fatal("Selecting 11 must open the clickable lights game")
 		}
 		for index, ch := range m.kana() {
 			if index%2 == 0 {

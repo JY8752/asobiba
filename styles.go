@@ -31,6 +31,12 @@ func (m model) panelWidth() int { return max(1, min(60, m.width-4)) }
 func (m model) laneWidth() int  { return max(1, m.panelWidth()-4) }
 
 func (m model) View() tea.View {
+	if m.screen == ScreenBalloons && m.balloonsFit() {
+		v := tea.NewView(m.balloonView())
+		v.AltScreen = true
+		v.MouseMode = tea.MouseModeCellMotion
+		return v
+	}
 	if m.screen == ScreenLights && m.lightsFit() {
 		v := tea.NewView(m.lightsView())
 		v.AltScreen = true
@@ -127,7 +133,9 @@ func (m model) menuView() string {
 	if compact {
 		lines = []string{colorful("🌈 かなあそび", m.color), "おして、ながめて、あそぼう。"}
 	}
-	if available < 7 {
+	if available < 5 {
+		lines = nil
+	} else if available < 7 {
 		lines = lines[:1]
 	}
 	for i, item := range m.currentMenuItems() {

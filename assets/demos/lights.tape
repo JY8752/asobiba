@@ -14,7 +14,7 @@ Enter
 Wait+Screen@10s /かなあそび/
 Show
 Sleep 500ms
-Up
+Down@35ms 10
 Sleep 650ms
 Enter
 Sleep 950ms

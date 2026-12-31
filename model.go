@@ -27,13 +27,14 @@ const (
 	ScreenIce
 	ScreenStickers
 	ScreenLights
+	ScreenBalloons
 )
 
 const maxNameLength = 32
 
-var hiraganaMenuItems = []string{"あいうえお 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "ひらがな列車 🚂", "ひらがなを なぞる 🖍", "ひらがなつり 🎣", "ひらがなボタン 🔘", "こおりの あいうえお 🧊", "ひらがなシールちょう 🟣", "でんきの あいうえお 💡"}
+var hiraganaMenuItems = []string{"あいうえお 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "ひらがな列車 🚂", "ひらがなを なぞる 🖍", "ひらがなつり 🎣", "ひらがなボタン 🔘", "こおりの あいうえお 🧊", "ひらがなシールちょう 🟣", "でんきの あいうえお 💡", "すうじの ふうせん 🎈"}
 
-var katakanaMenuItems = []string{"アイウエオ 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "カタカナ列車 🚂", "カタカナを なぞる 🖍", "カタカナつり 🎣", "カタカナボタン 🔘", "こおりの アイウエオ 🧊", "カタカナシールちょう 🟣", "でんきの アイウエオ 💡"}
+var katakanaMenuItems = []string{"アイウエオ 📖", "おなまえ 🏷️", "むし食い 🐛", "まちがい探し 🔍", "カタカナ列車 🚂", "カタカナを なぞる 🖍", "カタカナつり 🎣", "カタカナボタン 🔘", "こおりの アイウエオ 🧊", "カタカナシールちょう 🟣", "でんきの アイウエオ 💡", "すうじの ふうせん 🎈"}
 
 type tickMsg time.Time
 
@@ -65,6 +66,7 @@ type model struct {
 	kanaButtons   kanaButtonsState
 	ice           iceState
 	lights        lightsState
+	balloons      balloonState
 	stickerAlbums struct{ hiragana, katakana int }
 }
 
@@ -84,6 +86,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = max(0, msg.Width), max(0, msg.Height)
 		m.trainX = min(m.trainX, m.laneWidth())
 	case tickMsg:
+		if m.screen == ScreenBalloons && m.balloonsFit() {
+			m.balloons.tick()
+		}
 		if m.screen == ScreenLights {
 			m.tickLights()
 		}
@@ -110,6 +115,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.appendName(msg.Content)
 		}
 	case tea.MouseClickMsg:
+		if m.screen == ScreenBalloons && msg.Button == tea.MouseLeft {
+			m.balloonClick(msg.X, msg.Y)
+		}
 		if m.screen == ScreenLights && msg.Button == tea.MouseLeft {
 			m.lightsClick(msg.X, msg.Y)
 		}
@@ -164,6 +172,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "1", "2", "3", "4", "5", "6", "7", "8", "9":
 				m.selected = int(key[0] - '1')
 				m.openScreen(Screen(m.selected + 1))
+			}
+			return m, nil
+		}
+		if m.screen == ScreenBalloons {
+			if m.balloonsFit() {
+				m.balloons.key(key)
 			}
 			return m, nil
 		}
@@ -241,6 +255,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *model) openScreen(screen Screen) {
 	m.screen = screen
 	switch screen {
+	case ScreenBalloons:
+		m.balloons.deal(0)
 	case ScreenLights:
 		m.lights = lightsState{}
 	case ScreenIce:
