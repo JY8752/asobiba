@@ -37,6 +37,12 @@ func (m model) View() tea.View {
 		v.MouseMode = tea.MouseModeCellMotion
 		return v
 	}
+	if m.screen == ScreenDoors && m.doorsFit() {
+		v := tea.NewView(m.doorsView())
+		v.AltScreen = true
+		v.MouseMode = tea.MouseModeCellMotion
+		return v
+	}
 	if m.screen == ScreenLights && m.lightsFit() {
 		v := tea.NewView(m.lightsView())
 		v.AltScreen = true

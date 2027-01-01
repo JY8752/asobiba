@@ -19,7 +19,7 @@ var groups = [...]struct {
 }{
 	kanaGroup: {"かなあそび", []Screen{
 		ScreenGojuon, ScreenName, ScreenMissing, ScreenMistake, ScreenTrain,
-		ScreenTrace, ScreenFishing, ScreenKanaButtons, ScreenIce, ScreenStickers, ScreenLights,
+		ScreenTrace, ScreenFishing, ScreenKanaButtons, ScreenIce, ScreenStickers, ScreenLights, ScreenDoors,
 	}},
 	numberGroup: {"すうじあそび", []Screen{ScreenBalloons}},
 }
@@ -36,6 +36,7 @@ var gameTitles = [...]struct{ normal, katakana string }{
 	ScreenIce:         {"こおりの あいうえお 🧊", "こおりの アイウエオ 🧊"},
 	ScreenStickers:    {"ひらがなシールちょう 🟣", "カタカナシールちょう 🟣"},
 	ScreenLights:      {"でんきの あいうえお 💡", "でんきの アイウエオ 💡"},
+	ScreenDoors:       {"ドアの あいうえお 🚪", "ドアの アイウエオ 🚪"},
 	ScreenBalloons:    {"すうじの ふうせん 🎈", ""},
 }
 

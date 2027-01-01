@@ -181,7 +181,7 @@ func lightInk(fg, bg string) lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(lipgloss.Color(fg)).Background(lipgloss.Color(bg))
 }
 
-func lightArt(art []string, colors map[byte]string, ch rune) []string {
+func pixelArt(art []string, colors map[byte]string, ch rune) []string {
 	lines := make([]string, len(art)/2)
 	for y := range lines {
 		upper, lower := art[2*y], art[2*y+1]
@@ -270,7 +270,7 @@ func (m model) lightsView() string {
 		if i%2 == 1 {
 			put(mid-1, y-1, lightInk(colors['|'], night).Render("██"))
 		}
-		for dy, line := range lightArt(l.bulb, colors, ch) {
+		for dy, line := range pixelArt(l.bulb, colors, ch) {
 			put(x, y+dy, line)
 		}
 		markerY := y + len(l.bulb)/2
@@ -289,7 +289,7 @@ func (m model) lightsView() string {
 			}
 			put(mid-lipgloss.Width(spark)/2, markerY, lightInk(color, night).Render(spark))
 		}
-		for dy, line := range lightArt(l.house, colors, ch) {
+		for dy, line := range pixelArt(l.house, colors, ch) {
 			put(x, l.replayY()-len(l.house)/2+dy, line)
 		}
 	}
