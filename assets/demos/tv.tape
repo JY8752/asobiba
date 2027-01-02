@@ -2,7 +2,7 @@ Output assets/demos/tv.gif
 Source assets/demos/start.tape
 
 Set TypingSpeed 30ms
-Up
+Down@35ms 12
 Sleep 500ms
 Enter
 Wait+Screen@3s /リモコン/

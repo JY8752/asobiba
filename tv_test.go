@@ -18,7 +18,9 @@ func TestTVRemote(t *testing.T) {
 		if katakana {
 			m = press(m, 'k', "k")
 		}
-		m = press(m, tea.KeyUp, "")
+		for range 12 {
+			m = press(m, tea.KeyDown, "")
+		}
 		if menu := ansi.Strip(m.View().Content); !strings.Contains(menu, "▶ 13  テレビの "+m.rows()[0]+" 📺") {
 			t.Fatalf("missing TV in kana menu:\n%s", menu)
 		}
@@ -31,16 +33,16 @@ func TestTVRemote(t *testing.T) {
 			for i, ch := range []rune(chars) {
 				size := sizes[(row+i)%len(sizes)]
 				next, _ := m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-				m = clickTV(t, next.(model), fmt.Sprintf("%d  %c", i+1, ch))
+				m = clickRenderedLabel(t, next.(model), fmt.Sprintf("%d  %c", i+1, ch))
 				view := ansi.Strip(m.View().Content)
 				assertFits(t, view, m.width, m.height)
 				if !strings.Contains(view, fmt.Sprintf("CH %02d  「%c」", i+1, ch)) {
 					t.Fatalf("remote did not tune to %c:\n%s", ch, view)
 				}
 			}
-			m = clickTV(t, m, "↓ つぎ")
+			m = clickRenderedLabel(t, m, "↓ つぎ")
 		}
-		m = clickTV(t, m, "↑ まえ")
+		m = clickRenderedLabel(t, m, "↑ まえ")
 		want := "「わ」"
 		if katakana {
 			want = "「ワ」"
@@ -63,10 +65,12 @@ func TestTVRemote(t *testing.T) {
 	}
 }
 
-func clickTV(t *testing.T, m model, label string) model {
+func clickRenderedLabel(t *testing.T, m model, label string) model {
 	t.Helper()
 	view := ansi.Strip(m.View().Content)
-	for y, line := range strings.Split(view, "\n") {
+	lines := strings.Split(view, "\n")
+	for y := len(lines) - 1; y >= 0; y-- {
+		line := lines[y]
 		if pos := strings.Index(line, label); pos >= 0 {
 			x := ansi.StringWidth(line[:pos]) + ansi.StringWidth(label) - 1
 			next, _ := m.Update(tea.MouseClickMsg{Button: tea.MouseLeft, X: x, Y: y})

@@ -37,6 +37,12 @@ func (m model) View() tea.View {
 		v.MouseMode = tea.MouseModeCellMotion
 		return v
 	}
+	if m.screen == ScreenKeyboard && m.keyboardFits() {
+		v := tea.NewView(m.keyboardView())
+		v.AltScreen = true
+		v.MouseMode = tea.MouseModeCellMotion
+		return v
+	}
 	if m.screen == ScreenTV && m.tvFits() {
 		v := tea.NewView(m.tvView())
 		v.AltScreen = true

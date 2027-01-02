@@ -19,7 +19,7 @@ var groups = [...]struct {
 }{
 	kanaGroup: {"かなあそび", []Screen{
 		ScreenGojuon, ScreenName, ScreenMissing, ScreenMistake, ScreenTrain,
-		ScreenTrace, ScreenFishing, ScreenKanaButtons, ScreenIce, ScreenStickers, ScreenLights, ScreenDoors, ScreenTV,
+		ScreenTrace, ScreenFishing, ScreenKanaButtons, ScreenIce, ScreenStickers, ScreenLights, ScreenDoors, ScreenTV, ScreenKeyboard,
 	}},
 	numberGroup: {"すうじあそび", []Screen{ScreenBalloons}},
 }
@@ -38,6 +38,7 @@ var gameTitles = [...]struct{ normal, katakana string }{
 	ScreenLights:      {"でんきの あいうえお 💡", "でんきの アイウエオ 💡"},
 	ScreenDoors:       {"ドアの あいうえお 🚪", "ドアの アイウエオ 🚪"},
 	ScreenTV:          {"テレビの あいうえお 📺", "テレビの アイウエオ 📺"},
+	ScreenKeyboard:    {"ひらがなキーボード ⌨️", "カタカナキーボード ⌨️"},
 	ScreenBalloons:    {"すうじの ふうせん 🎈", ""},
 }
 
@@ -174,15 +175,20 @@ func (m model) menuLayout() gameMenuLayout {
 		footer--
 		exitHint = compactMenuExitHint
 	}
-	gap := min(2, max(0, (h-n-footer-1)/2))
-	top := (h - n - footer - 1 - gap*2) / 2
-	x, y := (m.width-32)/2, top+1+gap
+	titleRows := 1
+	if h < n+footer+titleRows {
+		titleRows = 0
+	}
+	spare := max(0, h-n-footer-titleRows)
+	gap := min(2, spare/2)
+	top := (spare - gap*2) / 2
+	x, y := (m.width-32)/2, top+titleRows+gap
 	backY := y + n + gap + footer - 1
 	backX := (m.width - lipgloss.Width(exitHint)) / 2
 	return gameMenuLayout{
 		items:    image.Rect(x, y, x+32, y+n),
 		back:     image.Rect(backX, backY, backX+lipgloss.Width(backLabel), backY+1),
-		titleY:   top,
+		titleY:   top + titleRows - 1,
 		exitHint: exitHint,
 	}
 }
@@ -195,7 +201,9 @@ func (m model) menuView() string {
 	g := groups[m.group]
 	lines := make([]string, l.back.Max.Y)
 	center := func(y int, text string) { lines[y] = strings.Repeat(" ", (m.width-lipgloss.Width(text))/2) + text }
-	center(l.titleY, colorful("🌈 "+g.name, m.color))
+	if l.titleY >= 0 {
+		center(l.titleY, colorful("🌈 "+g.name, m.color))
+	}
 	for i, screen := range g.games {
 		marker := "  "
 		style := lipgloss.NewStyle().Width(l.items.Dx()).Foreground(lipgloss.Color(palette[i%len(palette)]))
