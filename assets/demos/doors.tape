@@ -2,7 +2,7 @@ Output assets/demos/doors.gif
 Source assets/demos/start.tape
 
 Set TypingSpeed 30ms
-Up
+Up 2
 Sleep 700ms
 Enter
 Sleep 950ms

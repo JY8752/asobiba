@@ -29,6 +29,7 @@ const (
 	ScreenStickers
 	ScreenLights
 	ScreenDoors
+	ScreenTV
 	ScreenBalloons
 )
 
@@ -66,6 +67,7 @@ type model struct {
 	ice           iceState
 	lights        lightsState
 	doors         doorsState
+	tv            tvState
 	balloons      balloonState
 	stickerAlbums struct{ hiragana, katakana int }
 }
@@ -122,6 +124,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.screen == ScreenBalloons && msg.Button == tea.MouseLeft {
 			m.balloonClick(msg.X, msg.Y)
 		}
+		if m.screen == ScreenTV && msg.Button == tea.MouseLeft {
+			m.tvClick(msg.X, msg.Y)
+		}
 		if m.screen == ScreenDoors && msg.Button == tea.MouseLeft {
 			m.doorsClick(msg.X, msg.Y)
 		}
@@ -174,6 +179,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.balloonsFit() {
 				m.balloons.key(key)
 			}
+			return m, nil
+		}
+		if m.screen == ScreenTV {
+			m.tvKey(key)
 			return m, nil
 		}
 		if m.screen == ScreenDoors {
@@ -256,6 +265,8 @@ func (m *model) openScreen(screen Screen) {
 	switch screen {
 	case ScreenBalloons:
 		m.balloons.deal(0)
+	case ScreenTV:
+		m.tv = tvState{}
 	case ScreenDoors:
 		m.doors = doorsState{}
 	case ScreenLights:

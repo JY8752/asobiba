@@ -19,7 +19,7 @@ var groups = [...]struct {
 }{
 	kanaGroup: {"かなあそび", []Screen{
 		ScreenGojuon, ScreenName, ScreenMissing, ScreenMistake, ScreenTrain,
-		ScreenTrace, ScreenFishing, ScreenKanaButtons, ScreenIce, ScreenStickers, ScreenLights, ScreenDoors,
+		ScreenTrace, ScreenFishing, ScreenKanaButtons, ScreenIce, ScreenStickers, ScreenLights, ScreenDoors, ScreenTV,
 	}},
 	numberGroup: {"すうじあそび", []Screen{ScreenBalloons}},
 }
@@ -37,6 +37,7 @@ var gameTitles = [...]struct{ normal, katakana string }{
 	ScreenStickers:    {"ひらがなシールちょう 🟣", "カタカナシールちょう 🟣"},
 	ScreenLights:      {"でんきの あいうえお 💡", "でんきの アイウエオ 💡"},
 	ScreenDoors:       {"ドアの あいうえお 🚪", "ドアの アイウエオ 🚪"},
+	ScreenTV:          {"テレビの あいうえお 📺", "テレビの アイウエオ 📺"},
 	ScreenBalloons:    {"すうじの ふうせん 🎈", ""},
 }
 
@@ -115,22 +116,8 @@ func (m model) homeCard(i int) image.Rectangle {
 	return image.Rect(x, y, x+w, y+h)
 }
 
-func homeKana() string {
-	glyph := dotKanaPatterns['あ']
-	var rows []string
-	for y := 0; y < len(glyph); y += 2 {
-		var row strings.Builder
-		for x := dotKanaWidth - 1; x >= 0; x-- {
-			pixel := ((glyph[y] >> x) & 1) + 2*((glyph[y+1]>>x)&1)
-			row.WriteRune([4]rune{' ', '▀', '▄', '█'}[pixel])
-		}
-		rows = append(rows, row.String())
-	}
-	return strings.Join(rows, "\n")
-}
-
 var homeArt = [...]struct{ picture, ink, paper string }{
-	kanaGroup:   {homeKana(), "#A52955", "#FFD2DF"},
+	kanaGroup:   {compactKana('あ'), "#A52955", "#FFD2DF"},
 	numberGroup: {balloonNumber(123), "#105082", "#AFE9FF"},
 }
 
@@ -165,10 +152,12 @@ func (m model) homeView() string {
 type gameMenuLayout struct {
 	items, back image.Rectangle
 	titleY      int
+	exitHint    string
 }
 
 const backLabel = "Esc: もどる"
 const menuExitHint = backLabel + "   q: おわり"
+const compactMenuExitHint = backLabel + "  q: おわり クリック/↑↓/Enter"
 
 func (m model) menuLayout() gameMenuLayout {
 	h := m.height
@@ -180,15 +169,21 @@ func (m model) menuLayout() gameMenuLayout {
 	if m.group == kanaGroup {
 		footer++
 	}
+	exitHint := menuExitHint
+	if h < n+footer+1 {
+		footer--
+		exitHint = compactMenuExitHint
+	}
 	gap := min(2, max(0, (h-n-footer-1)/2))
 	top := (h - n - footer - 1 - gap*2) / 2
 	x, y := (m.width-32)/2, top+1+gap
 	backY := y + n + gap + footer - 1
-	backX := (m.width - lipgloss.Width(menuExitHint)) / 2
+	backX := (m.width - lipgloss.Width(exitHint)) / 2
 	return gameMenuLayout{
-		items:  image.Rect(x, y, x+32, y+n),
-		back:   image.Rect(backX, backY, backX+lipgloss.Width(backLabel), backY+1),
-		titleY: top,
+		items:    image.Rect(x, y, x+32, y+n),
+		back:     image.Rect(backX, backY, backX+lipgloss.Width(backLabel), backY+1),
+		titleY:   top,
+		exitHint: exitHint,
 	}
 }
 
@@ -212,7 +207,7 @@ func (m model) menuView() string {
 		lines[l.items.Min.Y+i] = strings.Repeat(" ", l.items.Min.X) + style.Render(label)
 	}
 	y := l.back.Min.Y
-	center(y, menuExitHint)
+	center(y, l.exitHint)
 	if m.group == kanaGroup {
 		mode, kana := "ふつう", "ひらがな"
 		if m.dotMode {
@@ -224,6 +219,8 @@ func (m model) menuView() string {
 		center(y-1, "k: かな="+kana+"   d: もじ="+mode)
 		y--
 	}
-	center(y-1, "クリック / ↑ ↓ と Enter")
+	if l.exitHint == menuExitHint {
+		center(y-1, "クリック / ↑ ↓ と Enter")
+	}
 	return strings.Join(lines, "\n")
 }

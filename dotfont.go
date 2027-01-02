@@ -23,6 +23,20 @@ func dotKanaLine(dots uint32, cellWidth int) string {
 	return line.String()
 }
 
+func compactKana(ch rune) string {
+	glyph := dotKanaPatterns[ch]
+	var rows []string
+	for y := 0; y < len(glyph); y += 2 {
+		var row strings.Builder
+		for x := dotKanaWidth - 1; x >= 0; x-- {
+			pixel := ((glyph[y] >> x) & 1) + 2*((glyph[y+1]>>x)&1)
+			row.WriteRune([4]rune{' ', '▀', '▄', '█'}[pixel])
+		}
+		rows = append(rows, row.String())
+	}
+	return strings.Join(rows, "\n")
+}
+
 var dotKanaPatterns = map[rune][14]uint32{
 	'あ': {0x00c00, 0x00800, 0x1fffc, 0x01800, 0x01820, 0x01ff0, 0x0387c, 0x0d8c6, 0x19983, 0x30b03, 0x30e03, 0x31c0e, 0x1f07c, 0x001e0},
 	'い': {0x30000, 0x30020, 0x30030, 0x30018, 0x3000c, 0x3000c, 0x30006, 0x30006, 0x10402, 0x18403, 0x18c03, 0x0cc03, 0x0f800, 0x07000},

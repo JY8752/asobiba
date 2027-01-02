@@ -19,7 +19,7 @@ func TestDoorsMenu(t *testing.T) {
 		if mode.katakana {
 			m = press(m, 'k', "k")
 		}
-		m = press(m, tea.KeyUp, "")
+		m = press(press(m, tea.KeyUp, ""), tea.KeyUp, "")
 		if menu := doorsPlain(m); !strings.Contains(menu, "▶ 12  "+mode.title) {
 			t.Fatalf("doors must be the twelfth kana game:\n%s", menu)
 		}
